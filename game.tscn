@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bbx0lq4eab4n0"]
 
 [ext_resource type="PackedScene" uid="uid://m4iqyld5c4nn" path="res://player.tscn" id="1_80nbo"]
+[ext_resource type="Script" uid="uid://dahp346n836s" path="res://game.gd" id="1_feb5d"]
 [ext_resource type="Script" uid="uid://d2mlj4uhutm53" path="res://terrain.gd" id="2_e2o6t"]
 
 [sub_resource type="Environment" id="Environment_iysp0"]
@@ -8,8 +9,10 @@ background_mode = 1
 background_color = Color(5.968213e-06, 0.6329432, 0.8448361, 1)
 
 [node name="Game" type="Node3D" unique_id=1069210981]
+script = ExtResource("1_feb5d")
 
 [node name="Player" parent="." unique_id=1833908181 instance=ExtResource("1_80nbo")]
+unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.046834826, 13.5, 2.088252)
 
 [node name="World" type="Node3D" parent="." unique_id=1232670023]
@@ -22,5 +25,5 @@ environment = SubResource("Environment_iysp0")
 
 [node name="Terrain" type="Node3D" parent="." unique_id=358747415]
 script = ExtResource("2_e2o6t")
-seed = 148739
+seed = 712921
 height_scale = 5.0

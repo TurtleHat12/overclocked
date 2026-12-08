@@ -1,0 +1,135 @@
+[gd_scene format=3 uid="uid://bx0glpj7iooa0"]
+
+[ext_resource type="Script" uid="uid://bect7w5fga5gd" path="res://drone.gd" id="1_uvgqj"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uvgqj"]
+albedo_color = Color(0.9199331, 0.9199332, 1.540184e-06, 1)
+emission_enabled = true
+emission = Color(0.9633282, 0.96332806, 3.85046e-06, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_uvgqj"]
+material = SubResource("StandardMaterial3D_uvgqj")
+radius = 0.2
+height = 0.1
+is_hemisphere = true
+
+[sub_resource type="SphereMesh" id="SphereMesh_iysp0"]
+height = 0.5
+is_hemisphere = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_iysp0"]
+size = Vector3(1, 0.2, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_uvgqj"]
+size = Vector3(0.2, 0.8, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d5du7"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_d5du7"]
+size = Vector3(0.2, 0.6, 0.6)
+
+[sub_resource type="PrismMesh" id="PrismMesh_50b5d"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_puw62"]
+size = Vector3(0.2, 0.6, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_30i2v"]
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_iysp0"]
+top_radius = 0.072265625
+bottom_radius = 0.072265625
+height = 0.051403806
+
+[node name="Drone" type="Node3D" unique_id=1421377802]
+script = ExtResource("1_uvgqj")
+
+[node name="Lens?" type="MeshInstance3D" parent="." unique_id=959560764]
+transform = Transform3D(1.9106855e-15, -4.371139e-08, -1, 1, 1.3113416e-07, -3.821371e-15, 1.3113416e-07, -1, 4.371139e-08, 0, 0, -0.5)
+mesh = SubResource("SphereMesh_uvgqj")
+
+[node name="Left" type="Node3D" parent="." unique_id=718092523]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0)
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Left" unique_id=404218654]
+transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0.5, 0, 0)
+mesh = SubResource("SphereMesh_iysp0")
+
+[node name="Right" type="Node3D" parent="." unique_id=1545891459]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Right" unique_id=516829806]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.5, 0, 0)
+mesh = SubResource("SphereMesh_iysp0")
+
+[node name="Core" type="Node3D" parent="." unique_id=243295624]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Core" unique_id=1039039431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4901161e-08, 2.2351742e-08, 1.1175871e-08)
+mesh = SubResource("BoxMesh_iysp0")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Core" unique_id=1520618771]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4901161e-08, -1.4901161e-08, -0.15000002)
+mesh = SubResource("BoxMesh_uvgqj")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="Core" unique_id=282937939]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.4901161e-08, -0.10000004)
+material_override = SubResource("StandardMaterial3D_d5du7")
+mesh = SubResource("BoxMesh_d5du7")
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="Core" unique_id=200740011]
+transform = Transform3D(0.20202398, 0, 0, 0, 0.099999964, 0, 0, 0, 0.6, 0.3, 0.34939486, -0.10000004)
+material_override = SubResource("StandardMaterial3D_d5du7")
+mesh = SubResource("PrismMesh_50b5d")
+
+[node name="MeshInstance3D6" type="MeshInstance3D" parent="Core" unique_id=776700168]
+transform = Transform3D(0.20202398, 0, 0, 0, 0.099999964, 0, 0, 0, 0.6, -0.3, 0.34939486, -0.10000004)
+material_override = SubResource("StandardMaterial3D_d5du7")
+mesh = SubResource("PrismMesh_50b5d")
+
+[node name="MeshInstance3D7" type="MeshInstance3D" parent="Core" unique_id=2115235143]
+transform = Transform3D(-0.20202398, 8.7422745e-09, 0, -1.7661497e-08, -0.099999964, 0, 0, 0, 0.6, -0.3, -0.3506052, -0.10000004)
+material_override = SubResource("StandardMaterial3D_d5du7")
+mesh = SubResource("PrismMesh_50b5d")
+
+[node name="MeshInstance3D8" type="MeshInstance3D" parent="Core" unique_id=1502670254]
+transform = Transform3D(-0.20202398, 8.7422745e-09, 0, -1.7661497e-08, -0.099999964, 0, 0, 0, 0.6, 0.3, -0.35060507, -0.10000004)
+material_override = SubResource("StandardMaterial3D_d5du7")
+mesh = SubResource("PrismMesh_50b5d")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="Core" unique_id=2095654175]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, -4.4703484e-08, -0.10000004)
+material_override = SubResource("StandardMaterial3D_d5du7")
+mesh = SubResource("BoxMesh_puw62")
+
+[node name="Barrel(s)" type="Node3D" parent="Core" unique_id=1256677497]
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=924646900]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0.3, 3.7757598e-08, -0.37710574)
+material_override = SubResource("StandardMaterial3D_30i2v")
+mesh = SubResource("CylinderMesh_iysp0")
+
+[node name="MeshInstance3D6" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=1685830470]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0.3, 0.20000005, -0.37710574)
+material_override = SubResource("StandardMaterial3D_30i2v")
+mesh = SubResource("CylinderMesh_iysp0")
+
+[node name="MeshInstance3D7" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=1023076857]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0.3, -0.19999996, -0.37710574)
+material_override = SubResource("StandardMaterial3D_30i2v")
+mesh = SubResource("CylinderMesh_iysp0")
+
+[node name="MeshInstance3D8" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=1938190372]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.3, 3.7757598e-08, -0.37710574)
+material_override = SubResource("StandardMaterial3D_30i2v")
+mesh = SubResource("CylinderMesh_iysp0")
+
+[node name="MeshInstance3D9" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=1000979980]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.3, 0.20000005, -0.37710574)
+material_override = SubResource("StandardMaterial3D_30i2v")
+mesh = SubResource("CylinderMesh_iysp0")
+
+[node name="MeshInstance3D10" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=49174951]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.3, -0.19999996, -0.37710574)
+material_override = SubResource("StandardMaterial3D_30i2v")
+mesh = SubResource("CylinderMesh_iysp0")
