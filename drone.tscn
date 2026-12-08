@@ -17,7 +17,7 @@ is_hemisphere = true
 height = 0.5
 is_hemisphere = true
 
-[sub_resource type="BoxMesh" id="BoxMesh_iysp0"]
+[sub_resource type="BoxMesh" id="BoxMesh_30i2v"]
 size = Vector3(1, 0.2, 0.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_uvgqj"]
@@ -66,7 +66,7 @@ mesh = SubResource("SphereMesh_iysp0")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Core" unique_id=1039039431]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4901161e-08, 2.2351742e-08, 1.1175871e-08)
-mesh = SubResource("BoxMesh_iysp0")
+mesh = SubResource("BoxMesh_30i2v")
 
 [node name="MeshInstance3D2" type="MeshInstance3D" parent="Core" unique_id=1520618771]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4901161e-08, -1.4901161e-08, -0.15000002)
@@ -104,32 +104,34 @@ mesh = SubResource("BoxMesh_puw62")
 
 [node name="Barrel(s)" type="Node3D" parent="Core" unique_id=1256677497]
 
-[node name="MeshInstance3D5" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=924646900]
+[node name="Barrel1" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=924646900]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0.3, 3.7757598e-08, -0.37710574)
 material_override = SubResource("StandardMaterial3D_30i2v")
 mesh = SubResource("CylinderMesh_iysp0")
 
-[node name="MeshInstance3D6" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=1685830470]
+[node name="Barrel2" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=1685830470]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0.3, 0.20000005, -0.37710574)
 material_override = SubResource("StandardMaterial3D_30i2v")
 mesh = SubResource("CylinderMesh_iysp0")
 
-[node name="MeshInstance3D7" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=1023076857]
+[node name="Barrel3" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=1023076857]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0.3, -0.19999996, -0.37710574)
 material_override = SubResource("StandardMaterial3D_30i2v")
 mesh = SubResource("CylinderMesh_iysp0")
 
-[node name="MeshInstance3D8" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=1938190372]
+[node name="Barrel4" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=1938190372]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.3, 3.7757598e-08, -0.37710574)
 material_override = SubResource("StandardMaterial3D_30i2v")
 mesh = SubResource("CylinderMesh_iysp0")
 
-[node name="MeshInstance3D9" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=1000979980]
+[node name="Barrel5" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=1000979980]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.3, 0.20000005, -0.37710574)
 material_override = SubResource("StandardMaterial3D_30i2v")
 mesh = SubResource("CylinderMesh_iysp0")
 
-[node name="MeshInstance3D10" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=49174951]
+[node name="Barrel6" type="MeshInstance3D" parent="Core/Barrel(s)" unique_id=49174951]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.3, -0.19999996, -0.37710574)
 material_override = SubResource("StandardMaterial3D_30i2v")
 mesh = SubResource("CylinderMesh_iysp0")
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=1555150596]

@@ -2,7 +2,7 @@
 extends Node3D
 
 @export var seed: int = 12345
-@export_range(50, 1000, 10) var terrain_size: float = 300.0
+@export_range(50, 100000, 10) var terrain_size: float = 300.0
 @export_range(20, 300, 1) var resolution: int = 160
 @export var height_scale: float = 18.0
 @export var detail_scale: float = 3.0

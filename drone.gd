@@ -1,4 +1,3 @@
-
 extends Node3D
 
 @onready var player = get_tree().current_scene.get_node("Player")
@@ -6,6 +5,10 @@ extends Node3D
 @onready var right = $Right
 @onready var left = $Left
 @onready var core = $Core
+@onready var barrels = $"Core/Barrel(s)"
+@onready var game = $"."
+
+@onready var audioStreamPlayer3d = $AudioStreamPlayer3D
 
 var speedScale = 2.0
 var stayAwayRadius = 10.0
@@ -37,22 +40,34 @@ var bankPerTurn = 0.4
 var bankSmoothing = 8.0
 
 var warping = false
+var warpPhase = 0
 var warpTime = 0.0
-var warpDuration = 0.7
-var warpDistance = 70.0
-var warpSweep = 25.0
-var warpRise = 10.0
-var warpSlotDistance = 12.0
+var warpSide = 1.0
+
+var warpStreakDuration = 0.55
+var warpTurnDuration = 0.6
+var warpStartBehind = 30.0
+var warpStartSide = 22.0
+var warpStartHeight = 14.0
+var warpDropDistance = 45.0
+var warpDropSide = 12.0
+var warpGlideDistance = 25.0
+var warpGlideRadius = 6.0
+var warpGlideSpeed = 12.0
 var warpStretch = 14.0
 var warpSqueeze = 0.5
-var warpTurnStart = 0.45
+var warpTrailLength = 40.0
 var warpFlashSize = 5.0
-var exitFlashSize = 2.5
-var warpSlotLocal = Vector3.ZERO
-var warpOffsetLocal = Vector3.ZERO
+
+var warpStartLocal = Vector3.ZERO
+var warpDropLocal = Vector3.ZERO
+var warpGlideLocal = Vector3.ZERO
 
 var warpTrail: MeshInstance3D
 var warpTrailMaterial: StandardMaterial3D
+
+var firing = false
+var fireRate = 4.0
 
 
 func _ready():
@@ -142,10 +157,20 @@ func smoothMoveTo(destination, speed, delta):
 	global_position += currentVelocity * delta
 
 
-func getWarpPosition(progress):
-	var remaining = pow(1.0 - progress, 3.0)
-	var localPosition = warpSlotLocal + warpOffsetLocal * remaining
-	
+func setOpened(open):
+	if open:
+		left.position.x = 0
+		right.position.x = 0
+		core.scale = Vector3(1, 1, 1)
+		core.visible = true
+	else:
+		left.position.x = -0.5
+		right.position.x = 0.5
+		core.scale = Vector3(1, 1, 0.2)
+		core.visible = false
+
+
+func getWarpPosition(localPosition):
 	return camera.global_position + camera.global_basis * localPosition
 
 
@@ -182,17 +207,18 @@ func createWarpTrail():
 	warpTrail.visible = false
 
 
-func updateWarpTrail(oldPosition, newPosition):
-	var direction = newPosition - oldPosition
+func updateWarpTrail(tailPosition, headPosition, alpha):
+	var direction = headPosition - tailPosition
 	var distance = direction.length()
 	
 	if distance < 0.01:
 		return
 	
 	warpTrail.visible = true
-	warpTrail.global_position = (oldPosition + newPosition) / 2.0
-	warpTrail.look_at(newPosition, Vector3.UP)
+	warpTrail.global_position = (tailPosition + headPosition) / 2.0
+	warpTrail.look_at(headPosition, Vector3.UP)
 	warpTrail.scale = Vector3(1, distance, 1)
+	warpTrailMaterial.albedo_color.a = alpha * 0.8
 
 
 func spawnFlash(flashPosition, flashSize):
@@ -221,80 +247,116 @@ func spawnFlash(flashPosition, flashSize):
 	var tween = flash.create_tween()
 	tween.set_parallel(true)
 	
-	tween.tween_property(
-		flash,
-		"scale",
-		Vector3.ONE * flashSize,
-		0.35
-	).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
-	
-	tween.tween_property(
-		material,
-		"albedo_color:a",
-		0.0,
-		0.35
-	)
-	
+	tween.tween_property(flash, "scale", Vector3.ONE * flashSize, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
+	tween.tween_property(material, "albedo_color:a", 0.0, 0.35)
 	tween.chain().tween_callback(flash.queue_free)
 
 
-func startWarp(rayDirection):
-	var localRay = camera.global_basis.inverse() * rayDirection
-	var sweep = Vector3(-formationSide * warpSweep, randf_range(-warpRise, warpRise), 0.0)
+func startWarp():
+	warpSide = 1.0 if randf() < 0.5 else -1.0
 	
-	warpSlotLocal = localRay * warpSlotDistance
-	warpOffsetLocal = localRay * warpDistance + sweep
-	warpDuration = randf_range(0.6, 0.9)
+	var height = randf_range(-warpStartHeight, warpStartHeight)
+	var angle = randf() * TAU
+	var radius = sqrt(randf()) * warpGlideRadius
+	
+	warpStartLocal = Vector3(warpSide * warpStartSide, height, warpStartBehind)
+	warpDropLocal = Vector3(warpSide * warpDropSide, height * 0.5, -warpDropDistance)
+	warpGlideLocal = Vector3(cos(angle) * radius, sin(angle) * radius, -warpGlideDistance)
+	
+	warpPhase = 0
 	warpTime = 0.0
 	warping = true
-	
-	global_position = getWarpPosition(0.0)
-	
-	var toSlot = getWarpPosition(1.0) - global_position
-	global_basis = Basis.looking_at(toSlot.normalized(), Vector3.UP)
-	applyStretch(1.0)
-	
-	left.position.x = -0.5
-	right.position.x = 0.5
-	core.scale = Vector3(1, 1, 0.2)
-	core.visible = false
 	hasOpened = false
+	currentVelocity = Vector3.ZERO
 	
+	global_position = getWarpPosition(warpStartLocal)
+	setOpened(false)
+	applyStretch(1.0)
 	warpTrail.visible = false
-	
-	spawnFlash(global_position, warpFlashSize)
 
 
 func updateWarp(delta):
 	var oldPosition = global_position
+	var target = player.global_position + Vector3(0, 1.5, 0)
 	
 	warpTime += delta
 	
-	var progress = clamp(warpTime / warpDuration, 0.0, 1.0)
-	var remaining = 1.0 - progress
+	if warpPhase == 0:
+		var progress = clamp(warpTime / warpStreakDuration, 0.0, 1.0)
+		var remaining = 1.0 - progress
+		var eased = 1.0 - pow(remaining, 4.0)
+		
+		var startWorld = getWarpPosition(warpStartLocal)
+		var dropWorld = getWarpPosition(warpDropLocal)
+		var direction = (dropWorld - startWorld).normalized()
+		
+		global_position = startWorld.lerp(dropWorld, eased)
+		global_basis = Basis.looking_at(direction, Vector3.UP)
+		applyStretch(remaining * remaining)
+		
+		var tail = global_position - direction * warpTrailLength * remaining
+		updateWarpTrail(tail, global_position, remaining)
+		
+		currentVelocity = (global_position - oldPosition) / delta
+		
+		if progress >= 1.0:
+			warpPhase = 1
+			warpTime = 0.0
+			warpTrail.visible = false
+			currentVelocity = Vector3.ZERO
+			bankAngle = warpSide * deg_to_rad(maxBank)
+			applyStretch(0.0)
+			spawnFlash(global_position, warpFlashSize)
 	
-	global_position = getWarpPosition(progress)
+	elif warpPhase == 1:
+		global_position = getWarpPosition(warpDropLocal)
+		smoothLookAt(target, delta)
+		
+		if warpTime >= warpTurnDuration * 0.5:
+			hasOpened = true
+			setOpened(true)
+			audioStreamPlayer3d.stream = preload("res://Audio/SFX/droneArrive.mp3")
+			audioStreamPlayer3d.play()
+		
+		if warpTime >= warpTurnDuration:
+			warpPhase = 2
+			warpTime = 0.0
 	
-	updateWarpTrail(oldPosition, global_position)
-	
-	if progress < warpTurnStart:
-		var toSlot = getWarpPosition(1.0) - global_position
-		smoothLookAt(global_position + toSlot.normalized() * 10.0, delta)
 	else:
-		smoothLookAt(player.global_position + Vector3(0, 1.5, 0), delta)
-	
-	applyStretch(remaining * remaining)
-	
-	currentVelocity = (global_position - oldPosition) / delta
-	
-	if progress >= 1.0:
-		warping = false
+		smoothLookAt(target, delta)
+		smoothMoveTo(getWarpPosition(warpGlideLocal), warpGlideSpeed, delta)
 		
-		if is_instance_valid(warpTrail):
-			warpTrail.queue_free()
-		
-		spawnFlash(global_position, exitFlashSize)
+		if global_position.distance_to(getWarpPosition(warpGlideLocal)) < repositionDoneRadius:
+			warping = false
+			repositioning = false
 
+var bulletScene = preload("res://bullet.tscn")
+
+func fire(rate):
+	var barrelList = barrels.get_children()
+	
+	for i in range(rate):
+		var instance = bulletScene.instantiate()
+		game.add_child(instance)
+		instance.global_position = barrelList[i].global_position
+		
+		await get_tree().create_timer(1.0 / rate).timeout
+
+func startFiring():
+	if firing:
+		return
+	
+	firing = true
+	
+	while firing:
+		var barrelList = barrels.get_children()
+		
+		var barrel = barrelList.pick_random()
+		var instance = bulletScene.instantiate()
+		game.add_child(instance)
+		instance.global_position = barrel.global_position
+		
+		await get_tree().create_timer(1.0 / fireRate).timeout
 
 func _physics_process(delta):
 	if warping:
@@ -350,6 +412,13 @@ func _physics_process(delta):
 		
 		smoothMoveTo(finalTarget, speed, delta)
 		
+		var isAtStoppingPoint = global_position.distance_to(finalTarget) < repositionDoneRadius
+		
+		if isAtStoppingPoint:
+			startFiring()
+		else:
+			firing = false
+		
 		if expanded and separation.length() < 0.5:
 			expanded = false
 			crowdedTime = 0.0
@@ -366,13 +435,4 @@ func _physics_process(delta):
 	if not isVisible:
 		hasOpened = false
 	
-	if hasOpened:
-		left.position.x = 0
-		right.position.x = 0
-		core.scale = Vector3(1, 1, 1)
-		core.visible = true
-	else:
-		left.position.x = -0.5
-		right.position.x = 0.5
-		core.scale = Vector3(1, 1, 0.2)
-		core.visible = false
+	setOpened(hasOpened)

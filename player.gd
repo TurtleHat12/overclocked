@@ -1,36 +1,41 @@
 extends CharacterBody3D
 
 @onready var camera = $CameraPivot/Camera3D
+@onready var theGreatSpeakerV2 = %TheGreatSpeakerV2
 
-const normalSpeed = 15.0
-const maximumSpeed = 40.0
-const boostAmount = 15.0
-const slowAmount = 5.0
+var normalSpeed = 5
+var maximumSpeed
+var boostAmount
+var slowAmount
 
-const groundAcceleration = 70.0
-const airAcceleration = 28.0
+const groundAcceleration = 70
+const airAcceleration = 28
 
-const jumpVelocity = 12.0
-const gravity = 35.0
+const jumpVelocity = 12
+const gravity = 35
 const fallGravityMultiplier = 1.4
 
-const minLaunchSlope = 8.0
-const maxLaunchSlope = 45.0
-const minLaunchSpeed = 15.0
-const maxLaunchSpeed = 45.0
-const maxJumpSlopeBonus = 25.0
+const minLaunchSlope = 8
+const maxLaunchSlope = 45
+const minLaunchSpeed = 15
+const maxLaunchSpeed = 45
+const maxJumpSlopeBonus = 25
 
-const rampReleaseAngle = 25.0
-const rampReleaseSpeed = 20.0
+const rampReleaseAngle = 25
+const rampReleaseSpeed = 20
 const rampReleasePower = 0.35
 const rampReleaseCooldown = 0.35
 
-const cameraTurnSpeed = 5.0
-const cameraTilt = 6.0
+const cameraTurnSpeed = 5
+const cameraTilt = 6
 
-var boost = 0.0
-var rampCooldown = 0.0
+var boost = 0
+var rampCooldown = 0
 var horizontalVelocity = Vector3.ZERO
+
+var impactTriggered = false
+
+@onready var impactFrame = $CanvasLayer/ImpactFrame
 
 
 func _ready():
@@ -40,10 +45,34 @@ func _ready():
 
 
 func _input(event):
+	# TEST HOTKEY: press I to fire the impact frame (remove when you're done tuning)
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_I:
+		impactFrame.play(camera, Vector2(0.5, 0.5))
+	
 	if event is InputEventMouseMotion:
 		rotate_y(event.relative.x * -0.003)
 		camera.rotate_x(event.relative.y * -0.003)
 		camera.rotation.x = clamp(camera.rotation.x, deg_to_rad(-90), deg_to_rad(90))
+
+func _process(delta):
+	maximumSpeed = normalSpeed * 2 + normalSpeed/2
+	boostAmount = normalSpeed * 2
+	slowAmount = normalSpeed/10
+	
+	if !impactTriggered:
+		normalSpeed += 1
+	
+	if normalSpeed > 200 and !impactTriggered:
+		impactTriggered = true
+		theGreatSpeakerV2.stream = preload("res://Audio/SFX/impactSound.mp3")
+		theGreatSpeakerV2.play()
+		await get_tree().create_timer(8).timeout
+		impactFrame.play(camera, Vector2(0.5, 0.5))
+		
+		await impactFrame.finished
+		
+		normalSpeed = 15
+
 
 
 func _physics_process(delta):

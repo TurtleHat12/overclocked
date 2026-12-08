@@ -1,8 +1,27 @@
 [gd_scene format=3 uid="uid://m4iqyld5c4nn"]
 
 [ext_resource type="Script" uid="uid://bm14cmpubeeys" path="res://player.gd" id="1_4flbx"]
+[ext_resource type="Shader" uid="uid://b3o47mq1rcpt3" path="res://impact.gdshader" id="2_onrkg"]
+[ext_resource type="Script" uid="uid://deagu8yfqw6w" path="res://impact_frame.gd" id="3_i3pqv"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_iysp0"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4flbx"]
+shader = ExtResource("2_onrkg")
+shader_parameter/mode = 1
+shader_parameter/opacity = 1.0
+shader_parameter/focus = Vector2(0.5, 0.5)
+shader_parameter/zoom = 0.0
+shader_parameter/shake = 0.0
+shader_parameter/seed = 0.0
+shader_parameter/threshold = 0.41
+shader_parameter/edge_threshold = 0.4
+shader_parameter/line_width = 1.5
+shader_parameter/speed_lines = 1.0
+shader_parameter/line_density = 110.0
+shader_parameter/clear_radius = 0.15
+shader_parameter/accent_color = Color(0.95, 0.05, 0.1, 1)
+shader_parameter/accent_amount = 0.0
 
 [node name="Player" type="CharacterBody3D" unique_id=1833908181]
 script = ExtResource("1_4flbx")
@@ -15,3 +34,17 @@ shape = SubResource("CapsuleShape3D_iysp0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot" unique_id=1344699829]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1847299034]
+
+[node name="ImpactFrame" type="ColorRect" parent="CanvasLayer" unique_id=1113136820]
+visible = false
+material = SubResource("ShaderMaterial_4flbx")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+script = ExtResource("3_i3pqv")

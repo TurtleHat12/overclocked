@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://do6ua3yned80q"]
+
+[ext_resource type="Script" uid="uid://dmbeesf6kdskh" path="res://bullet.gd" id="1_v7oki"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_iysp0"]
+size = Vector3(0.2, 0.2, 1)
+
+[node name="Bullet" type="Node3D" unique_id=252189299]
+script = ExtResource("1_v7oki")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1386512177]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9802322e-08, -2.9802322e-08, 0)
+mesh = SubResource("BoxMesh_iysp0")

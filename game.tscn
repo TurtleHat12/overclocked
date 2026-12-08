@@ -23,6 +23,9 @@ transform = Transform3D(1, 0, 0, 0, 0.25881907, 0.9659258, 0, -0.9659258, 0.2588
 [node name="WorldEnvironment" type="WorldEnvironment" parent="World" unique_id=1673391717]
 environment = SubResource("Environment_iysp0")
 
+[node name="TheGreatSpeakerV2" type="AudioStreamPlayer" parent="World" unique_id=1191290332]
+unique_name_in_owner = true
+
 [node name="Terrain" type="Node3D" parent="." unique_id=358747415]
 script = ExtResource("2_e2o6t")
 seed = 712921
