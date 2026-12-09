@@ -2,14 +2,15 @@ extends CharacterBody3D
 
 @onready var camera = $CameraPivot/Camera3D
 @onready var theGreatSpeakerV2 = %TheGreatSpeakerV2
+@onready var cameraPivot = $CameraPivot
 
 var normalSpeed = 5
 var maximumSpeed
 var boostAmount
 var slowAmount
 
-const groundAcceleration = 70
-const airAcceleration = 28
+const groundAcceleration = 90
+const airAcceleration = 90
 
 const jumpVelocity = 12
 const gravity = 35
@@ -59,10 +60,40 @@ func _process(delta):
 	boostAmount = normalSpeed * 2
 	slowAmount = normalSpeed/10
 	
+	var wallSliding = false
+
+	if is_on_wall() and velocity.y < 0:
+		wallSliding = true
+	else:
+		wallSliding = false
+	
+	if is_on_wall():
+		if !wallSliding:
+			return
+		
+		var wallNormal = get_wall_normal()
+		var tiltDirection = wallNormal.dot(cameraPivot.global_basis.x)
+		var targetTilt = -tiltDirection * deg_to_rad(15)
+		
+		if Input.is_action_just_pressed("jump"):
+			if is_on_wall():
+				velocity.y = 12.0
+				velocity.x += wallNormal.x * 8.0
+				velocity.z += wallNormal.z * 8.0
+			else:
+				velocity.y = 4.5
+			
+		
+		cameraPivot.rotation.z = lerp_angle(cameraPivot.rotation.z, targetTilt, 10.0 * delta)
+	else:
+		cameraPivot.rotation.z = lerp_angle(cameraPivot.rotation.z, 0.0, 10.0 * delta)
+		
+	
 	if !impactTriggered:
 		normalSpeed += 1
 	
 	if normalSpeed > 200 and !impactTriggered:
+		
 		impactTriggered = true
 		theGreatSpeakerV2.stream = preload("res://Audio/SFX/impactSound.mp3")
 		theGreatSpeakerV2.play()
@@ -72,6 +103,7 @@ func _process(delta):
 		await impactFrame.finished
 		
 		normalSpeed = 15
+	
 
 
 

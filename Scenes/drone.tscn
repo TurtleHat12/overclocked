@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bx0glpj7iooa0"]
 
-[ext_resource type="Script" uid="uid://bect7w5fga5gd" path="res://drone.gd" id="1_uvgqj"]
+[ext_resource type="Script" uid="uid://bect7w5fga5gd" path="res://Scripts/drone.gd" id="1_uvgqj"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uvgqj"]
 albedo_color = Color(0.9199331, 0.9199332, 1.540184e-06, 1)

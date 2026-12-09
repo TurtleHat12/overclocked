@@ -1,12 +1,19 @@
 [gd_scene format=3 uid="uid://bbx0lq4eab4n0"]
 
-[ext_resource type="PackedScene" uid="uid://m4iqyld5c4nn" path="res://player.tscn" id="1_80nbo"]
-[ext_resource type="Script" uid="uid://dahp346n836s" path="res://game.gd" id="1_feb5d"]
-[ext_resource type="Script" uid="uid://d2mlj4uhutm53" path="res://terrain.gd" id="2_e2o6t"]
+[ext_resource type="PackedScene" uid="uid://m4iqyld5c4nn" path="res://Scenes/player.tscn" id="1_80nbo"]
+[ext_resource type="Script" uid="uid://dahp346n836s" path="res://Scripts/game.gd" id="1_feb5d"]
+[ext_resource type="Script" uid="uid://d2mlj4uhutm53" path="res://Scripts/terrain.gd" id="2_e2o6t"]
+[ext_resource type="PackedScene" uid="uid://dfvmwkmf056rk" path="res://Scenes/building.tscn" id="4_fc0e3"]
 
 [sub_resource type="Environment" id="Environment_iysp0"]
 background_mode = 1
 background_color = Color(5.968213e-06, 0.6329432, 0.8448361, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_50b5d"]
+size = Vector3(1, 10, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iysp0"]
+size = Vector3(1, 10, 10)
 
 [node name="Game" type="Node3D" unique_id=1069210981]
 script = ExtResource("1_feb5d")
@@ -30,3 +37,17 @@ unique_name_in_owner = true
 script = ExtResource("2_e2o6t")
 seed = 712921
 height_scale = 5.0
+
+[node name="Building" type="StaticBody3D" parent="." unique_id=484479887]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -10, -51)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Building" unique_id=533947625]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -4.5)
+mesh = SubResource("BoxMesh_50b5d")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Building" unique_id=1800910222]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -4.5)
+shape = SubResource("BoxShape3D_iysp0")
+
+[node name="Building" parent="Building" unique_id=708724143 instance=ExtResource("4_fc0e3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 9, -8)

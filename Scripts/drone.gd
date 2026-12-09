@@ -67,7 +67,7 @@ var warpTrail: MeshInstance3D
 var warpTrailMaterial: StandardMaterial3D
 
 var firing = false
-var fireRate = 4.0
+var fireRate = 4
 
 
 func _ready():
@@ -330,7 +330,7 @@ func updateWarp(delta):
 			warping = false
 			repositioning = false
 
-var bulletScene = preload("res://bullet.tscn")
+var bulletScene = preload("res://Scenes/bullet.tscn")
 
 func fire(rate):
 	var barrelList = barrels.get_children()
@@ -357,6 +357,7 @@ func startFiring():
 		instance.global_position = barrel.global_position
 		
 		await get_tree().create_timer(1.0 / fireRate).timeout
+
 
 func _physics_process(delta):
 	if warping:

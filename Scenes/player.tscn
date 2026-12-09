@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://m4iqyld5c4nn"]
 
-[ext_resource type="Script" uid="uid://bm14cmpubeeys" path="res://player.gd" id="1_4flbx"]
+[ext_resource type="Script" uid="uid://bm14cmpubeeys" path="res://Scripts/player.gd" id="1_4flbx"]
 [ext_resource type="Shader" uid="uid://b3o47mq1rcpt3" path="res://impact.gdshader" id="2_onrkg"]
-[ext_resource type="Script" uid="uid://deagu8yfqw6w" path="res://impact_frame.gd" id="3_i3pqv"]
+[ext_resource type="Script" uid="uid://deagu8yfqw6w" path="res://Scripts/impact_frame.gd" id="3_i3pqv"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_iysp0"]
 
