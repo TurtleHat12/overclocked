@@ -1,9 +1,12 @@
 extends Node3D
 
 const drone = preload("uid://bx0glpj7iooa0")
+@onready var theGreatMusicPlayer = $World/TheGreatMusicPlayer
 
 
 func _ready():
+	theGreatMusicPlayer.stream = preload("res://Audio/Music/Convergence.mp3")
+	theGreatMusicPlayer.play()
 	spawnLoop()
 
 

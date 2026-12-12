@@ -33,21 +33,25 @@ environment = SubResource("Environment_iysp0")
 [node name="TheGreatSpeakerV2" type="AudioStreamPlayer" parent="World" unique_id=1191290332]
 unique_name_in_owner = true
 
+[node name="TheGreatMusicPlayer" type="AudioStreamPlayer" parent="World" unique_id=407028041]
+unique_name_in_owner = true
+
 [node name="Terrain" type="Node3D" parent="." unique_id=358747415]
 script = ExtResource("2_e2o6t")
-seed = 712921
-height_scale = 5.0
+heightScale = 5.0
+growthDistance = 1800.0
+growthSharpness = 0.5
 
-[node name="Building" type="StaticBody3D" parent="." unique_id=484479887]
+[node name="Wall" type="StaticBody3D" parent="." unique_id=484479887]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -10, -51)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Building" unique_id=533947625]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Wall" unique_id=533947625]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -4.5)
 mesh = SubResource("BoxMesh_50b5d")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Building" unique_id=1800910222]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wall" unique_id=1800910222]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -4.5)
 shape = SubResource("BoxShape3D_iysp0")
 
-[node name="Building" parent="Building" unique_id=708724143 instance=ExtResource("4_fc0e3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 9, -8)
+[node name="Building" parent="." unique_id=708724143 instance=ExtResource("4_fc0e3")]
+transform = Transform3D(0.9934424, 0.09101555, -0.06919764, -0.08919749, 0.99559367, 0.028930873, 0.07152589, -0.022568906, 0.9971834, -33.473877, 22.912582, -59)

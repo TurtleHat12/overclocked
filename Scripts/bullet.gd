@@ -5,6 +5,8 @@ extends Node3D
 var speed = 50
 var direction = Vector3.ZERO
 var startPos = Vector3.ZERO
+var lifeTime = 0.0
+var lifeSpan = 6.0
 
 func _ready():
 	if player == null:
@@ -16,3 +18,8 @@ func _ready():
 
 func _physics_process(delta):
 	global_position += direction * speed * delta
+	
+	lifeTime += delta
+	
+	if lifeTime >= lifeSpan:
+		queue_free()

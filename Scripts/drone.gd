@@ -6,7 +6,6 @@ extends Node3D
 @onready var left = $Left
 @onready var core = $Core
 @onready var barrels = $"Core/Barrel(s)"
-@onready var game = $"."
 
 @onready var audioStreamPlayer3d = $AudioStreamPlayer3D
 
@@ -46,7 +45,8 @@ var warpSide = 1.0
 
 var warpStreakDuration = 0.55
 var warpTurnDuration = 0.6
-var warpStartBehind = 30.0
+var warpStartAhead = 90.0
+var warpMinFront = 8.0
 var warpStartSide = 22.0
 var warpStartHeight = 14.0
 var warpDropDistance = 45.0
@@ -66,13 +66,29 @@ var warpGlideLocal = Vector3.ZERO
 var warpTrail: MeshInstance3D
 var warpTrailMaterial: StandardMaterial3D
 
+var lifeSpan = 15.0
+var lifeTime = 0.0
+var leaving = false
+var leaveDirection = Vector3.ZERO
+var leaveSpeed = 10.0
+var leaveAcceleration = 40.0
+var leaveTime = 0.0
+var leaveDuration = 4.0
+
 var firing = false
 var fireRate = 4
+var death = false
 
 
 func _ready():
+	process_physics_priority = 1
 	add_to_group("drones")
 	createWarpTrail()
+
+
+func _exit_tree():
+	if is_instance_valid(warpTrail):
+		warpTrail.queue_free()
 
 
 func getCameraTarget():
@@ -93,7 +109,7 @@ func getSeparationOffset():
 		radius *= 1.7
 	
 	for other in get_tree().get_nodes_in_group("drones"):
-		if other == self or other.warping:
+		if other == self or other.warping or other.leaving:
 			continue
 		
 		var difference = global_position - other.global_position
@@ -155,6 +171,19 @@ func smoothMoveTo(destination, speed, delta):
 	
 	currentVelocity = currentVelocity.lerp(desiredVelocity, weight)
 	global_position += currentVelocity * delta
+
+
+func isInFront():
+	var localPosition = camera.global_transform.affine_inverse() * global_position
+	return localPosition.z < 0.0
+
+
+func keepInFront(minDistance):
+	var localPosition = camera.global_transform.affine_inverse() * global_position
+	
+	if localPosition.z > -minDistance:
+		localPosition.z = -minDistance
+		global_position = camera.global_transform * localPosition
 
 
 func setOpened(open):
@@ -259,7 +288,7 @@ func startWarp():
 	var angle = randf() * TAU
 	var radius = sqrt(randf()) * warpGlideRadius
 	
-	warpStartLocal = Vector3(warpSide * warpStartSide, height, warpStartBehind)
+	warpStartLocal = Vector3(warpSide * warpStartSide, height, -warpStartAhead)
 	warpDropLocal = Vector3(warpSide * warpDropSide, height * 0.5, -warpDropDistance)
 	warpGlideLocal = Vector3(cos(angle) * radius, sin(angle) * radius, -warpGlideDistance)
 	
@@ -307,9 +336,12 @@ func updateWarp(delta):
 			bankAngle = warpSide * deg_to_rad(maxBank)
 			applyStretch(0.0)
 			spawnFlash(global_position, warpFlashSize)
+		
+		keepInFront(warpMinFront)
 	
 	elif warpPhase == 1:
 		global_position = getWarpPosition(warpDropLocal)
+		keepInFront(warpMinFront)
 		smoothLookAt(target, delta)
 		
 		if warpTime >= warpTurnDuration * 0.5:
@@ -323,46 +355,110 @@ func updateWarp(delta):
 			warpTime = 0.0
 	
 	else:
+		global_position += player.velocity * delta
 		smoothLookAt(target, delta)
 		smoothMoveTo(getWarpPosition(warpGlideLocal), warpGlideSpeed, delta)
+		keepInFront(warpMinFront)
 		
-		if global_position.distance_to(getWarpPosition(warpGlideLocal)) < repositionDoneRadius:
+		if global_position.distance_to(getWarpPosition(warpGlideLocal)) < repositionDoneRadius or warpTime > 3.0:
 			warping = false
 			repositioning = false
 
-var bulletScene = preload("res://Scenes/bullet.tscn")
+var leaveHeading = Vector3.ZERO
+var leaveTurnSmoothing = 2.5
+var leaveBankAngle = 75
+var leaveBankSmoothing = 4
+var leaveBank = 0
 
-func fire(rate):
-	var barrelList = barrels.get_children()
+func startLeaving():
+	leaving = true
+	firing = false
+	repositioning = false
+	leaveSpeed = 10.0
+	leaveTime = 0.0
 	
-	for i in range(rate):
-		var instance = bulletScene.instantiate()
-		game.add_child(instance)
-		instance.global_position = barrelList[i].global_position
-		
-		await get_tree().create_timer(1.0 / rate).timeout
+	
+	var cameraRight = camera.global_transform.basis.x
+	cameraRight.y = 0.0
+	cameraRight = cameraRight.normalized()
+	
+	var localPosition = camera.global_transform.affine_inverse() * global_position
+	var side = 1.0 if localPosition.x >= 0.0 else -1.0
+	
+	leaveDirection = (cameraRight * side + Vector3(0, 0.1, 0)).normalized()
+	leaveHeading = -global_basis.z.normalized()
+	leaveBank = -side * deg_to_rad(leaveBankAngle)
+
+
+func updateLeaving(delta):
+	leaveTime += delta
+	leaveSpeed += leaveAcceleration * delta
+	
+	global_position += player.velocity * delta
+	var frontBefore = isInFront()
+	
+	leaveHeading = leaveHeading.slerp(leaveDirection, 1.0 - exp(-leaveTurnSmoothing * delta)).normalized()
+	
+	smoothLookAt(global_position + leaveHeading, delta)
+	bankAngle = lerp(bankAngle, leaveBank, 1.0 - exp(-leaveBankSmoothing * delta))
+	global_position += leaveHeading * leaveSpeed * delta
+	
+	if frontBefore:
+		keepInFront(warpMinFront)
+	
+	var tail = global_position - leaveHeading * warpTrailLength * 0.5
+	updateWarpTrail(tail, global_position, clamp(leaveTime / 1.0, 0.0, 1.0) * 0.6)
+	
+	if leaveTime >= leaveDuration:
+		queue_free()
+
+
+var bulletScene = preload("res://Scenes/bullet.tscn")
+var fireTimer = 0.0
 
 func startFiring():
-	if firing:
+	if leaving:
 		return
 	
 	firing = true
-	
-	while firing:
-		var barrelList = barrels.get_children()
-		
-		var barrel = barrelList.pick_random()
-		var instance = bulletScene.instantiate()
-		game.add_child(instance)
-		instance.global_position = barrel.global_position
-		
-		await get_tree().create_timer(1.0 / fireRate).timeout
 
+func shoot():
+	var barrelList = barrels.get_children()
+	var barrel = barrelList.pick_random()
+	var instance = bulletScene.instantiate()
+	
+	instance.position = barrel.global_position
+	get_tree().current_scene.add_child(instance)
+
+func die():
+	self.queue_free()
+
+func _process(delta):
+	if death:
+		die()
+	
+	var distanceToPlayer = player.global_position.distance_to(self.global_position)
+	
+	if distanceToPlayer <= 12:
+		startFiring()
 
 func _physics_process(delta):
 	if warping:
 		updateWarp(delta)
 		return
+	
+	if leaving:
+		updateLeaving(delta)
+		return
+	
+	lifeTime += delta
+	
+	if lifeTime >= lifeSpan:
+		startLeaving()
+		return
+	
+	global_position += player.velocity * delta
+	var frontBefore = isInFront()
 	
 	var isVisible = camera.is_position_in_frustum(global_position)
 	var playerSpeed = Vector2(player.velocity.x, player.velocity.z).length()
@@ -423,7 +519,17 @@ func _physics_process(delta):
 		if expanded and separation.length() < 0.5:
 			expanded = false
 			crowdedTime = 0.0
-
+	
+	if frontBefore:
+		keepInFront(warpMinFront)
+	
+	if firing:
+		fireTimer -= delta
+		
+		if fireTimer <= 0.0:
+			fireTimer = 1.0 / fireRate
+			shoot()
+	
 	var screenPosition = camera.unproject_position(global_position)
 	var viewportSize = get_viewport().get_visible_rect().size
 	var screenCenter = viewportSize / 2.0
